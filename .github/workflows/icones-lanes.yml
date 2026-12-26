@@ -1,0 +1,24 @@
+name: "Icônes des lanes"
+# Récupère les icônes de poste de League of Legends sur Community Dragon et les range dans img/lanes/.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/icones-lanes.yml"]
+permissions:
+  contents: write
+jobs:
+  lanes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p img/lanes
+          for p in top jungle middle bottom utility; do
+            curl -sS --fail -L "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/svg/position-$p.svg" -o "img/lanes/$p.svg" && head -c 300 "img/lanes/$p.svg" && echo
+          done
+          git config user.name "cds-bot"
+          git config user.email "cds-bot@users.noreply.github.com"
+          git add img/lanes
+          git commit -m "Icônes des lanes" || echo "rien de nouveau"
+          git pull --rebase -q && git push
